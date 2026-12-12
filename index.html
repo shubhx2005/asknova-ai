@@ -3,100 +3,205 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AskNova AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080b16;color:#fff;font-family:Arial,sans-serif}
-.app{max-width:850px;margin:auto;height:100vh;display:flex;flex-direction:column;padding:18px}
-header{display:flex;align-items:center;justify-content:space-between;padding:15px 5px;border-bottom:1px solid #252b40}
-.logo{font-size:25px;font-weight:bold;color:#a49bff}
-.status{font-size:12px;color:#62e6ad}
-main{flex:1;overflow:auto;padding:25px 5px}
-.welcome{text-align:center;margin:65px auto 35px}
-.welcome h1{font-size:40px;margin:10px}
-.welcome span{color:#9d91ff}
-.welcome p{color:#929ab1}
-#messages{display:flex;flex-direction:column;gap:18px}
-.msg{max-width:85%;padding:14px 17px;border-radius:17px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+body{margin:0;background:#080b16;color:white;font-family:Arial,sans-serif}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:260px;background:#101528;padding:18px;display:flex;flex-direction:column;border-right:1px solid #292f48}
+.logo{font-size:24px;font-weight:bold;color:#a49bff;margin:8px 0 25px}
+.new{padding:13px;background:#7169ed;border:0;border-radius:10px;color:white;font-weight:bold;cursor:pointer}
+.history-title{color:#818ba7;font-size:12px;margin:25px 0 12px}
+#history{overflow:auto;flex:1}
+.history-item{display:flex;align-items:center;gap:6px;margin:5px 0}
+.history-open{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#1a2137;color:white;border:0;border-radius:8px;padding:11px;cursor:pointer}
+.delete{background:transparent;color:#9ca5bf;border:0;cursor:pointer;padding:8px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{padding:20px;border-bottom:1px solid #252c43;display:flex;justify-content:space-between}
+.status{color:#64e4ad;font-size:12px}
+#messages{flex:1;overflow:auto;padding:25px;display:flex;flex-direction:column;gap:15px}
+.welcome{text-align:center;margin:auto;color:#a5a9c0}
+.welcome h1{font-size:38px;color:white}
+.welcome span{color:#9b91ff}
+.msg{max-width:85%;padding:14px 17px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
 .user{align-self:flex-end;background:#6259d9}
 .ai{align-self:flex-start;background:#171e32;border:1px solid #303957}
-.composer{display:flex;gap:9px;background:#151c30;border:1px solid #353e5a;padding:9px;border-radius:16px}
+.ai button{margin-top:8px;background:#303957;color:white;border:0;border-radius:6px;padding:6px 10px}
+form{display:flex;gap:10px;margin:15px 20px;background:#151c30;padding:10px;border:1px solid #353e5a;border-radius:15px}
 input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:12px;font-size:15px}
-button{background:#7770ff;color:white;border:0;border-radius:12px;padding:12px 18px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-footer{text-align:center;color:#68718b;font-size:11px;padding:13px}
-@media(max-width:500px){.welcome h1{font-size:32px}.app{padding:10px}.msg{max-width:95%}}
+.send{background:#7770ff;color:white;border:0;border-radius:10px;padding:12px 18px;cursor:pointer}
+.send:disabled{opacity:.5}
+@media(max-width:600px){
+.sidebar{width:76px;padding:10px}
+.logo{font-size:17px;overflow:hidden}
+.new{font-size:0;padding:12px}
+.new:after{content:"+";font-size:20px}
+.history-title{font-size:9px}
+.history-open{font-size:10px;padding:9px 3px}
+.delete{font-size:10px;padding:3px}
+#messages{padding:15px 10px}
+.welcome h1{font-size:27px}
+form{margin:10px}
+}
 </style>
 </head>
 <body>
 <div class="app">
+<aside class="sidebar">
+<div class="logo">✦ AskNova</div>
+<button class="new" onclick="newChat()">＋ New Chat</button>
+<div class="history-title">CHAT HISTORY</div>
+<div id="history"></div>
+</aside>
+
+<section class="main">
 <header>
-<div class="logo">✦ AskNova AI</div>
-<div class="status">● ONLINE</div>
+<strong>AskNova AI</strong>
+<span class="status">● ONLINE</span>
 </header>
 
-<main id="main">
+<div id="messages">
 <div class="welcome" id="welcome">
-<div style="font-size:40px">✦</div>
+<div style="font-size:45px">✦</div>
 <h1>Welcome to <span>Nova</span></h1>
-<p>Your intelligent AI companion. Ask me anything.</p>
+<p>Your intelligent AI companion.</p>
 </div>
-<div id="messages"></div>
-</main>
+</div>
 
-<form class="composer" id="chatForm">
+<form id="chatForm">
 <input id="question" placeholder="Message AskNova..." autocomplete="off">
-<button id="sendBtn" type="submit">Send ↗</button>
+<button class="send" id="sendBtn">Send ↗</button>
 </form>
-<footer>AskNova AI · Powered by Gemini</footer>
+</section>
 </div>
 
 <script>
-const form=document.getElementById("chatForm");
-const input=document.getElementById("question");
+const API="https://asknova-ai-dedm.onrender.com/chat";
+let chats=JSON.parse(localStorage.getItem("novaChats")||"[]");
+let activeId=null;
+
 const messages=document.getElementById("messages");
-const main=document.getElementById("main");
+const history=document.getElementById("history");
+const input=document.getElementById("question");
 const sendBtn=document.getElementById("sendBtn");
 
-function addMessage(text,type){
- const div=document.createElement("div");
- div.className="msg "+type;
- div.textContent=text;
- messages.appendChild(div);
- main.scrollTop=main.scrollHeight;
- return div;
+function save(){
+ localStorage.setItem("novaChats",JSON.stringify(chats));
+ renderHistory();
 }
 
-form.addEventListener("submit",async function(e){
+function newChat(){
+ activeId=null;
+ messages.innerHTML='<div class="welcome" id="welcome"><div style="font-size:45px">✦</div><h1>Welcome to <span>Nova</span></h1><p>Your intelligent AI companion.</p></div>';
+ input.value="";
+}
+
+function renderHistory(){
+ history.innerHTML="";
+ chats.slice().reverse().forEach(chat=>{
+  const row=document.createElement("div");
+  row.className="history-item";
+
+  const open=document.createElement("button");
+  open.className="history-open";
+  open.textContent=chat.title;
+  open.onclick=()=>openChat(chat.id);
+
+  const del=document.createElement("button");
+  del.className="delete";
+  del.textContent="✕";
+  del.title="Delete chat";
+  del.onclick=()=>{
+   chats=chats.filter(c=>c.id!==chat.id);
+   if(activeId===chat.id)newChat();
+   save();
+  };
+
+  row.append(open,del);
+  history.appendChild(row);
+ });
+}
+
+function addMessage(text,type,showCopy=false){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ const content=document.createElement("div");
+ content.textContent=text;
+ div.appendChild(content);
+
+ if(showCopy){
+  const copy=document.createElement("button");
+  copy.textContent="Copy reply";
+  copy.onclick=()=>navigator.clipboard.writeText(text);
+  div.appendChild(copy);
+ }
+ messages.appendChild(div);
+ messages.scrollTop=messages.scrollHeight;
+}
+
+function openChat(id){
+ const chat=chats.find(c=>c.id===id);
+ if(!chat)return;
+ activeId=id;
+ messages.innerHTML="";
+ chat.messages.forEach(m=>addMessage(m.text,m.role,m.role==="ai"));
+}
+
+document.getElementById("chatForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const message=input.value.trim();
- if(!message || sendBtn.disabled)return;
+ if(!message||sendBtn.disabled)return;
 
- document.getElementById("welcome").style.display="none";
+ if(!activeId){
+  activeId=Date.now();
+  chats.push({id:activeId,title:message.slice(0,30),messages:[]});
+ }
+
+ const chat=chats.find(c=>c.id===activeId);
+ chat.messages.push({text:message,role:"user"});
+ save();
+ messages.querySelector(".welcome")?.remove();
  addMessage(message,"user");
+
  input.value="";
  sendBtn.disabled=true;
- const loading=addMessage("Nova is thinking... ✨","ai");
+ addMessage("Nova is thinking... ✨","ai");
+
+ const loading=messages.lastElementChild;
 
  try{
-  const response=await fetch(
-   "https://asknova-ai-dedm.onrender.com/chat",
-   {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({message})
-   }
-  );
+  const response=await fetch(API,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message})
+  });
+
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||"Request failed");
-  loading.textContent=data.reply;
+
+  loading.innerHTML="";
+  const text=document.createElement("div");
+  text.textContent=data.reply;
+  loading.appendChild(text);
+
+  const copy=document.createElement("button");
+  copy.textContent="Copy reply";
+  copy.onclick=()=>navigator.clipboard.writeText(data.reply);
+  loading.appendChild(copy);
+
+  chat.messages.push({text:data.reply,role:"ai"});
+  save();
+
  }catch(error){
-  loading.textContent="Sorry! Connection failed. Please try again.";
+  loading.textContent="Connection error. Please try again.";
  }
  sendBtn.disabled=false;
  input.focus();
+ messages.scrollTop=messages.scrollHeight;
 });
+
+renderHistory();
 </script>
 </body>
 </html>
