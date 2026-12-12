@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AskNova AI</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #080b18;
+      color: white;
+    }
+    header {
+      padding: 22px 7%;
+      border-bottom: 1px solid #252a42;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo { font-size: 25px; font-weight: bold; color: #8c8aff; }
+    .hero {
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 25px;
+    }
+    .tag { color: #9d9aff; letter-spacing: 3px; }
+    h1 { font-size: clamp(38px, 7vw, 68px); margin: 18px 0; }
+    h1 span { color: #9992ff; }
+    p { color: #aeb5ca; line-height: 1.7; }
+    .chat {
+      width: min(650px, 100%);
+      margin-top: 25px;
+      background: #13182b;
+      border: 1px solid #333957;
+      padding: 10px;
+      border-radius: 16px;
+      display: flex;
+    }
+    input {
+      flex: 1; min-width: 0;
+      background: transparent; border: 0;
+      outline: 0; color: white; padding: 15px;
+      font-size: 15px;
+    }
+    button {
+      border: 0; border-radius: 11px;
+      padding: 13px 20px; cursor: pointer;
+      background: #7772ff; color: white;
+      font-weight: bold;
+    }
+    #reply {
+      width: min(650px, 100%);
+      text-align: left;
+      color: #d6d9ed;
+      white-space: pre-wrap;
+      margin-top: 20px;
+    }
+    footer { text-align: center; color: #737b96; padding: 25px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">✦ AskNova AI</div>
+    <span>SMART ASSISTANT</span>
+  </header>
+
+  <main class="hero">
+    <div class="tag">YOUR AI COMPANION</div>
+    <h1>Ask Anything.<br><span>Discover More.</span></h1>
+    <p>Your smart AI assistant is coming to life.<br>Ask questions and explore new ideas.</p>
+
+    <div class="chat">
+      <input id="question" placeholder="Ask Nova anything...">
+      <button onclick="askNova()">Send ↗</button>
+    </div>
+
+    <div id="reply">Welcome to AskNova AI ✨</div>
+  </main>
+
+  <footer>© 2026 AskNova AI · Built with curiosity.</footer>
+
+  <script>
+    function askNova() {
+      const q = document.getElementById("question").value.trim();
+      if (!q) return;
+      document.getElementById("reply").textContent =
+        "Your question: " + q + "\nAI connection will be added in the next steps.";
+    }
+  </script>
+</body>
+</html>
