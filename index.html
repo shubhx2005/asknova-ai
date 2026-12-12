@@ -87,12 +87,36 @@
   <footer>© 2026 AskNova AI · Built with curiosity.</footer>
 
   <script>
-    function askNova() {
-      const q = document.getElementById("question").value.trim();
-      if (!q) return;
-      document.getElementById("reply").textContent =
-        "Your question: " + q + "\nAI connection will be added in the next steps.";
-    }
+async function askNova() {
+  const input = document.getElementById("question");
+  const reply = document.getElementById("reply");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  reply.textContent = "Nova is thinking... ✨";
+
+  try {
+    const response = await fetch(
+      "https://asknova-ai-dedm.onrender.com/chat",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error);
+
+    reply.textContent = data.reply;
+    input.value = "";
+  } catch (error) {
+    reply.textContent = "AI connection failed. Please try again.";
+  }
+}
+
   </script>
 </body>
 </html>
