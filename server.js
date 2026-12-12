@@ -18,10 +18,6 @@ app.post("/chat", async (req, res) => {
       return res.status(400).json({ error: "Message is required" });
     }
 
-    const model = genAI.getGenerativeModel({
-      model: "gemini-3.5-flash-lite"
-    });
-
     const parts = [{ text: message }];
 
     if (image) {
@@ -36,15 +32,34 @@ app.post("/chat", async (req, res) => {
       parts.push({
         inlineData: {
           data: image,
-          mimeType: mimeType
+          mimeType
         }
       });
     }
 
+    const model = genAI.getGenerativeModel({
+      model: "gemini-3.5-flash-lite",
+      tools: [{ googleSearch: {} }]
+    });
+
     const result = await model.generateContent(parts);
+    const response = result.response;
+    const candidate = response.candidates?.[0];
+    const metadata = candidate?.groundingMetadata;
+
+    const sources = (metadata?.groundingChunks || [])
+      .filter(chunk => chunk.web?.uri)
+      .map(chunk => ({
+        title: chunk.web.title || "Web source",
+        uri: chunk.web.uri
+      }));
+
+    const searchQueries = metadata?.webSearchQueries || [];
 
     res.json({
-      reply: result.response.text()
+      reply: response.text(),
+      sources,
+      searchQueries
     });
 
   } catch (error) {
